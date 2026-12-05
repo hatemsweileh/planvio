@@ -16,6 +16,38 @@ Nothing yet.
 
 ---
 
+## [1.4.1] — 2026-12-05
+
+An application release. The database version stays `1.0.0`: this release adds no migrations.
+Installations of 1.0.0, 1.2.0 or 1.4.0 update by uploading `planvio-v1.4.1-update.zip` over
+the directory they already run. New installations use `planvio-v1.4.1.zip` and the browser
+installer.
+
+### Security
+
+- `ws` 8.23.1. Versions before 8.23.0 answer WebSocket pong frames without a bound, so a
+  peer can exhaust memory (GHSA-37g9-w4hg-h9qr). `ws` is the optional package
+  `@laravel/multiplex` pulls in through `ink` for the development server. It is not part of
+  the pages Planvio serves, and the release archives do not contain `node_modules`. The
+  override keeps every future install on 8.23.1 or a later 8.x.
+
+### Changed
+
+- Two release archives, as in 1.4.0. `planvio-v1.4.1.zip` is a fresh install.
+  `planvio-v1.4.1-update.zip` leaves `storage/` and `bootstrap/cache/` out. After the
+  update archive is extracted, the next request or cron run records application version
+  1.4.1 and does not change `db_version`.
+
+### Notes
+
+- Requires PHP 8.3 or 8.4 and MySQL 5.7+ / MariaDB 10.6+. Unchanged from 1.0.0.
+- No schema change. `db_version` stays `1.0.0`. There is no migration step and no upgrade
+  screen for this release.
+- A fresh install still starts at the browser wizard. An update does not. See
+  [docs/UPGRADING.md](docs/UPGRADING.md).
+
+---
+
 ## [1.4.0] — 2026-11-19
 
 An application release. The database version stays `1.0.0`: this release adds no migrations.
@@ -206,7 +238,8 @@ First public release.
 - Known boundaries are documented in [docs/LIMITATIONS.md](docs/LIMITATIONS.md) rather than
   left for you to discover.
 
-[Unreleased]: https://github.com/hatemsweileh/planvio/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/hatemsweileh/planvio/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/hatemsweileh/planvio/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/hatemsweileh/planvio/compare/v1.2.0...v1.4.0
 [1.2.0]: https://github.com/hatemsweileh/planvio/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/hatemsweileh/planvio/releases/tag/v1.0.0

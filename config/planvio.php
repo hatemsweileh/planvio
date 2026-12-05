@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'version' => '1.4.0',
+    'version' => '1.4.1',
     'db_version' => '1.0.0',
 
     /*
