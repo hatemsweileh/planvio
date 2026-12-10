@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Ai\Queue\AiQueueDrain;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -118,3 +119,27 @@ Schedule::command('ai:prune')
     ->dailyAt('04:00')
     ->withoutOverlapping(60)
     ->description('Apply each workspace\'s AI retention window to runs, tool runs, conversations and memories');
+
+/*
+ | Drain the database queue from the one cron an install is told to have.
+ |
+ | The agent writes its job to the `ai` queue and returns. A second cron used to
+ | be the only thing that read that table, so a site with `schedule:run` and
+ | nothing else left every AI request at `queued` and never called the provider.
+ | This runs after the automation tick on purpose: a run that tick just queued
+ | is picked up before schedule:run exits, rather than waiting another minute.
+ |
+ | `--stop-when-empty` is what keeps it off the shared-host kill list. An empty
+ | queue costs one indexed read and the process exits. `withoutOverlapping`
+ | keeps the next minute from starting a second worker beside one that is still
+ | inside a long provider call.
+ */
+
+Schedule::command(sprintf(
+    'queue:work %s --queue=default,%s --stop-when-empty --max-time=55 --tries=3',
+    AiQueueDrain::connection(),
+    AiQueueDrain::name(),
+))
+    ->everyMinute()
+    ->withoutOverlapping(10)
+    ->description('Send queued mail, webhooks and AI requests');

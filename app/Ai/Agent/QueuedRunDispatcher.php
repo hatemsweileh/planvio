@@ -6,6 +6,7 @@ namespace App\Ai\Agent;
 
 use App\Ai\Approvals\ResumesApprovedRuns;
 use App\Ai\Automations\StartsAgentRuns;
+use App\Ai\Queue\AiQueueDrain;
 use App\Jobs\Ai\ResumeAgentRunJob;
 use App\Jobs\Ai\RunAgentJob;
 use App\Models\AiRun;
@@ -36,6 +37,10 @@ final class QueuedRunDispatcher implements ResumesApprovedRuns, StartsAgentRuns
         $this->dispatchAfterCommit(
             RunAgentJob::dispatch($run->getKey(), $run->objective),
         );
+
+        // The row is queued either way. Without this, it sits until cron, and an
+        // install whose only cron is schedule:run used to leave it there for good.
+        AiQueueDrain::kickAfterResponse();
     }
 
     public function resume(AiRun $run, AiToolRun $toolRun): void
@@ -50,6 +55,8 @@ final class QueuedRunDispatcher implements ResumesApprovedRuns, StartsAgentRuns
         $this->dispatchAfterCommit(
             ResumeAgentRunJob::dispatch($run->getKey()),
         );
+
+        AiQueueDrain::kickAfterResponse();
     }
 
     /**

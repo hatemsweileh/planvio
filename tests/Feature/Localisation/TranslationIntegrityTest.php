@@ -72,6 +72,9 @@ final class TranslationIntegrityTest extends TestCase
      */
     private const SAME_AS_ENGLISH = [
         // Names of things, which do not translate.
+        'Claude' => 'The assistant people connect over MCP.',
+        'ChatGPT' => 'The assistant people connect over MCP.',
+        'Cursor' => 'The editor people connect over MCP.',
         'Planvio' => 'The product.',
         'Planvio AI' => 'The product. `Ask Planvio AI` keeps it Latin inside Arabic too.',
         'Laravel' => 'The framework, named on the system-information screen.',
@@ -105,6 +108,7 @@ final class TranslationIntegrityTest extends TestCase
         'enums.ai_driver.openai' => 'A company name.',
         'enums.ai_driver.anthropic' => 'A company name.',
         'enums.ai_trigger.api' => 'Kept Latin inside Arabic prose throughout: مفتاح API, رمز API.',
+        'enums.ai_trigger.mcp' => 'The protocol name, kept as MCP.',
         'validation.custom.attribute-name.rule-name' => "Laravel's own stub, which nothing renders.",
     ];
 

@@ -16,6 +16,37 @@ Nothing yet.
 
 ---
 
+## [1.5.0] — 2026-12-10
+
+An application release. The database version stays `1.0.0`: this release adds no migrations.
+Installations of 1.0.0, 1.2.0, 1.4.0, 1.4.1 or 1.4.2 update by uploading
+`planvio-v1.5.0-update.zip` over the directory they already run. New installations use
+`planvio-v1.5.0.zip` and the browser installer.
+
+### Fixed
+
+- Connecting an AI provider and sending a message left the run `queued` and never called
+  the provider. The job was written to the `ai` queue, and the only cron Planvio asks for,
+  `schedule:run`, did not read that queue. The scheduler now drains it every minute, and
+  the request that queued the run sends that job after the page has responded. The worker
+  is also allowed the full run length, so a normal provider call is not cut off at 60
+  seconds.
+
+### Added
+
+- A remote MCP endpoint at `POST /api/mcp`. Claude, ChatGPT, Cursor and any other
+  streamable-HTTP client connect with a personal access token from **Profile → Security**
+  and can use the product's tools as that person. A tool the person cannot use by hand is
+  refused. See [docs/MCP.md](docs/MCP.md).
+
+### Notes
+
+- Requires PHP 8.3 or 8.4 and MySQL 5.7+ / MariaDB 10.6+. Unchanged from 1.0.0.
+- No schema change. `db_version` stays `1.0.0`. There is no migration step and no upgrade
+  screen for this release.
+
+---
+
 ## [1.4.2] — 2026-12-10
 
 An application release. The database version stays `1.0.0`: this release adds no migrations.
@@ -265,7 +296,8 @@ First public release.
 - Known boundaries are documented in [docs/LIMITATIONS.md](docs/LIMITATIONS.md) rather than
   left for you to discover.
 
-[Unreleased]: https://github.com/hatemsweileh/planvio/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/hatemsweileh/planvio/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/hatemsweileh/planvio/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/hatemsweileh/planvio/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/hatemsweileh/planvio/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/hatemsweileh/planvio/compare/v1.2.0...v1.4.0

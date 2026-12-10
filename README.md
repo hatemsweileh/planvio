@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licence: AGPL-3.0" src="https://img.shields.io/badge/licence-AGPL--3.0-3F66B0"></a>
-  <a href="https://github.com/hatemsweileh/planvio/releases"><img alt="Version" src="https://img.shields.io/badge/version-1.4.2-3F66B0"></a>
+  <a href="https://github.com/hatemsweileh/planvio/releases"><img alt="Version" src="https://img.shields.io/badge/version-1.5.0-3F66B0"></a>
   <img alt="PHP" src="https://img.shields.io/badge/php-8.3%20%7C%208.4-777BB4">
   <img alt="Laravel" src="https://img.shields.io/badge/laravel-13-FF2D20">
   <img alt="Tests" src="https://img.shields.io/badge/tests-2%2C034%20passing-3FB07A">
@@ -170,7 +170,7 @@ Planvio installs on ordinary cPanel shared hosting in about fifteen minutes, ent
 through a browser and File Manager.
 
 ```
-1.  Download planvio-v1.4.2.zip from Releases (the fresh install; the update archive is for an existing 1.0.0, 1.2.0, 1.4.0 or 1.4.1)
+1.  Download planvio-v1.5.0.zip from Releases (the fresh install; the update archive is for an existing 1.0.0, 1.2.0, 1.4.0, 1.4.1 or 1.4.2)
 2.  Upload it to your hosting account
 3.  Extract it
 4.  Point your domain's document root at planvio/public
@@ -318,6 +318,7 @@ Sanctum tokens · Signed webhooks · Light, dark and system themes
 | [LOCALISATION.md](docs/LOCALISATION.md) | Languages, RTL, and adding your own |
 | [API.md](docs/API.md) | REST API reference |
 | [AI.md](docs/AI.md) | Setting up and using the AI layer |
+| [MCP.md](docs/MCP.md) | Connecting Claude, ChatGPT, Cursor and other MCP clients |
 | [AI_SECURITY.md](docs/AI_SECURITY.md) | How the AI is contained |
 | [AI_AUTONOMOUS_MODE.md](docs/AI_AUTONOMOUS_MODE.md) | Running Planvio autonomously, safely |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | The internal architecture contract |

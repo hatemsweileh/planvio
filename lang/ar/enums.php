@@ -234,6 +234,7 @@ return [
         'chat' => 'محادثة',
         'automation' => 'أتمتة',
         'api' => 'API',
+        'mcp' => 'MCP',
         'system' => 'النظام',
     ],
 

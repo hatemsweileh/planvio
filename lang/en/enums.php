@@ -228,6 +228,7 @@ return [
         'chat' => 'Chat',
         'automation' => 'Automation',
         'api' => 'API',
+        'mcp' => 'MCP',
         'system' => 'System',
     ],
 

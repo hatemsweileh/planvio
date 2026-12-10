@@ -37,7 +37,41 @@
                 </div>
 
                 <x-ui.button variant="ghost" size="sm" icon-only wire:click="dismissToken"
-                             :aria-label="__('Dismiss')">
+                             :aria-label="__('Dismiss the token')">
+                    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round"/>
+                    </svg>
+                </x-ui.button>
+            </div>
+        </div>
+    @endif
+
+    @if ($mcpConfig)
+        <div class="mt-5 rounded-lg border border-caution-500/40 bg-caution-50 p-3 dark:bg-caution-950/40"
+             role="alert">
+            <div class="flex items-start gap-2.5">
+                <x-icon.shield class="mt-0.5 size-4 shrink-0 text-caution-600" />
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-caution-700 dark:text-caution-100">
+                        {{ __('Copy this connection now') }}
+                    </p>
+                    <p class="mt-0.5 text-xs leading-relaxed text-caution-700 dark:text-caution-100">
+                        {{ __('Paste it into Claude, ChatGPT or Cursor. Planvio stores only a hash of the token, so this is the only time the connection is shown.') }}
+                    </p>
+
+                    <div x-data="copyable(@js($mcpConfig))" class="mt-2">
+                        <pre class="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded border border-[var(--line-subtle)]
+                                    bg-[var(--surface-panel)] px-2 py-1.5 font-mono text-xs
+                                    text-[var(--text-strong)]">{{ $mcpConfig }}</pre>
+                        <x-ui.button variant="secondary" size="sm" type="button" class="mt-2" x-on:click="copy()">
+                            <span x-show="!copied">{{ __('Copy') }}</span>
+                            <span x-show="copied" x-cloak>{{ __('Copied') }}</span>
+                        </x-ui.button>
+                    </div>
+                </div>
+
+                <x-ui.button variant="ghost" size="sm" icon-only wire:click="dismissMcp"
+                             :aria-label="__('Dismiss the connection')">
                     <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
                         <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round"/>
                     </svg>
@@ -253,6 +287,30 @@
                 </ul>
             @endif
         </x-ui.card>
+
+        {{-- ------------------------------------------------------------ --}}
+        {{-- MCP                                                          --}}
+        {{-- ------------------------------------------------------------ --}}
+        <x-ui.card>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-semibold text-[var(--text-strong)]">
+                        {{ __('Connect an assistant') }}
+                    </h3>
+                    <p class="mt-1 max-w-xl text-xs leading-relaxed text-[var(--text-muted)]">
+                        {{ __('Claude, ChatGPT, Cursor and any other MCP client can work in your workspace as you. The connection can do what you can do, and nothing you cannot.') }}
+                    </p>
+                    <p class="mt-2 text-xs text-[var(--text-muted)]">
+                        {{ __('Endpoint') }}
+                        <span class="font-mono" dir="ltr">{{ Bidi::ltr(url('/api/mcp')) }}</span>
+                    </p>
+                </div>
+
+                <x-ui.button variant="secondary" size="sm" icon="icon.plus" wire:click="startMcp">
+                    {{ __('New connection') }}
+                </x-ui.button>
+            </div>
+        </x-ui.card>
     </div>
 
     {{-- ---------------------------------------------------------------- --}}
@@ -270,6 +328,26 @@
             <x-ui.button variant="ghost" x-on:click="open = false">{{ __('Cancel') }}</x-ui.button>
             <x-ui.button variant="primary" wire:click="createToken" wire:target="createToken">
                 {{ __('Create token') }}
+            </x-ui.button>
+        </x-slot:footer>
+    </x-ui.modal>
+
+    <x-ui.modal wire:model="showMcpForm" :title="__('Connect an assistant')"
+                :description="__('Choose the client you are connecting. The token is shown once, inside a config block you can paste.')"
+                size="md">
+        <x-ui.field :label="__('Client')" for="mcp-client" :error="$errors->first('mcpClient')" required>
+            <x-ui.select id="mcp-client" wire:model="mcpClient" :invalid="$errors->has('mcpClient')" :options="[
+                'claude' => __('Claude'),
+                'chatgpt' => __('ChatGPT'),
+                'cursor' => __('Cursor'),
+                'other' => __('Another assistant'),
+            ]" />
+        </x-ui.field>
+
+        <x-slot:footer>
+            <x-ui.button variant="ghost" x-on:click="open = false">{{ __('Cancel') }}</x-ui.button>
+            <x-ui.button variant="primary" wire:click="createMcpConnection" wire:target="createMcpConnection">
+                {{ __('Create connection') }}
             </x-ui.button>
         </x-slot:footer>
     </x-ui.modal>

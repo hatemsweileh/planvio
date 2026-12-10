@@ -103,14 +103,14 @@ final class SystemFacts
             'scheduler' => [
                 'schedule' => '* * * * *',
                 'command' => $php.' '.$artisan.' schedule:run >/dev/null 2>&1',
-                'description' => __('Reminders, recurring tasks, AI automations and nightly maintenance. Without this, none of them fire.'),
+                'description' => __('Reminders, recurring tasks, AI automations, queued mail and AI requests. Without this, none of them fire.'),
             ],
             'queue' => [
                 'schedule' => '*/5 * * * *',
                 'command' => $php.' '.$artisan.' queue:work database --queue=default,'
                     .(string) config('ai.queue.name', 'ai')
                     .' --stop-when-empty --max-time=280 --tries=3 >/dev/null 2>&1',
-                'description' => __('Sends queued email, delivers webhooks and runs queued AI work. --stop-when-empty is what makes it safe on shared hosting: it exits when the queue is empty instead of running as a daemon.'),
+                'description' => __('Optional. The every-minute scheduler already drains the queue. This line is a second pass for a busy site. --stop-when-empty exits when the queue is empty instead of running as a daemon.'),
             ],
         ];
     }

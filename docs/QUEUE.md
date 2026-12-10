@@ -4,11 +4,13 @@ Planvio pushes slow work onto a queue so the person who triggered it does not wa
 Sending twenty invitation emails, delivering a webhook to an endpoint that takes four
 seconds to answer, running an AI agent loop — none of that belongs inside a web request.
 
-The queue is stored in your MySQL database and drained by a short-lived worker that cron
-starts every five minutes. There is no daemon.
+The queue is stored in your MySQL database. There is no daemon. `schedule:run` drains
+the queue every minute, including the `ai` queue the assistant uses, and the web
+request that queued an AI run also sends that one job after the page has responded.
+A separate five-minute worker is optional and only useful when the queue is busy.
 
-This page covers the queue worker cron job. The scheduler is a separate cron job — see
-[CRON.md](CRON.md). Both are required.
+This page covers how that queue behaves. The scheduler cron is in
+[CRON.md](CRON.md). That one line is enough.
 
 ---
 

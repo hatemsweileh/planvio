@@ -10,6 +10,7 @@ enum AiTrigger: string
     case Automation = 'automation';
     case Api = 'api';
     case System = 'system';
+    case Mcp = 'mcp';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum AiTrigger: string
             self::Chat => 'blue',
             self::Automation => 'purple',
             self::Api => 'teal',
+            self::Mcp => 'green',
             self::System => 'gray',
         };
     }
@@ -32,6 +34,7 @@ enum AiTrigger: string
             self::Chat => 'heroicon-o-chat-bubble-left-right',
             self::Automation => 'heroicon-o-bolt',
             self::Api => 'heroicon-o-code-bracket',
+            self::Mcp => 'heroicon-o-link',
             self::System => 'heroicon-o-cog-6-tooth',
         };
     }

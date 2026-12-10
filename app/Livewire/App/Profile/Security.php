@@ -7,6 +7,7 @@ namespace App\Livewire\App\Profile;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Models\Workspace;
 use App\Rules\StrongPassword;
 use App\Services\TwoFactorService;
 use Illuminate\Contracts\View\View;
@@ -49,6 +50,17 @@ final class Security extends Component
     /** Shown once, on the render that mints it. */
     #[Locked]
     public ?string $plainTextToken = null;
+
+    public bool $showMcpForm = false;
+
+    public string $mcpClient = 'cursor';
+
+    /** Shown once, with the config a client pastes. The hash is all that is stored. */
+    #[Locked]
+    public ?string $mcpToken = null;
+
+    #[Locked]
+    public ?string $mcpConfig = null;
 
     public function mount(): void
     {
@@ -274,6 +286,76 @@ final class Security extends Component
     public function dismissToken(): void
     {
         $this->plainTextToken = null;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * MCP connections
+     * ------------------------------------------------------------------ */
+
+    public function startMcp(): void
+    {
+        $this->mcpClient = 'cursor';
+        $this->showMcpForm = true;
+
+        $this->resetValidation();
+    }
+
+    public function createMcpConnection(): void
+    {
+        $data = $this->validate([
+            'mcpClient' => ['required', 'in:claude,chatgpt,cursor,other'],
+        ]);
+
+        $name = match ($data['mcpClient']) {
+            'claude' => 'MCP — Claude',
+            'chatgpt' => 'MCP — ChatGPT',
+            'cursor' => 'MCP — Cursor',
+            default => 'MCP — assistant',
+        };
+
+        $token = $this->actor()->createToken($name, ['mcp']);
+
+        $this->mcpToken = $token->plainTextToken;
+        $this->mcpConfig = $this->mcpConfigFor($token->plainTextToken);
+        $this->showMcpForm = false;
+
+        $this->audit('account.mcp_token_created', __('MCP connection created.'), [
+            'token_id' => (int) $token->accessToken->getKey(),
+            'name' => $name,
+        ]);
+
+        unset($this->tokens);
+    }
+
+    public function dismissMcp(): void
+    {
+        $this->mcpToken = null;
+        $this->mcpConfig = null;
+    }
+
+    private function mcpConfigFor(string $plain): string
+    {
+        $workspace = $this->currentWorkspace();
+        $slug = $workspace instanceof Workspace
+            ? (string) $workspace->slug
+            : $this->actor()->workspaces()->orderBy('workspaces.name')->value('workspaces.slug');
+
+        $url = url('/api/mcp');
+
+        if (is_string($slug) && $slug !== '') {
+            $url .= '?workspace='.rawurlencode($slug);
+        }
+
+        return json_encode([
+            'mcpServers' => [
+                'planvio' => [
+                    'url' => $url,
+                    'headers' => [
+                        'Authorization' => 'Bearer '.$plain,
+                    ],
+                ],
+            ],
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
     public function render(): View

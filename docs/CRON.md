@@ -5,9 +5,9 @@ things that ever execute PHP are a web request and a cron tick.
 
 That means every piece of work which is not the direct result of somebody clicking
 something has to be picked up by cron. This page covers the **scheduler** cron job.
-The queue worker is a second, separate cron job — see [QUEUE.md](QUEUE.md).
-
-Both are required. They do different things.
+`schedule:run` also drains the database queue, so queued mail, webhooks and AI
+requests go out with that one line. A second queue cron is optional extra capacity —
+see [QUEUE.md](QUEUE.md).
 
 ---
 
@@ -37,12 +37,12 @@ These stop:
 | Due-date reminders | Never sent. Tasks still show as due in the UI |
 | Overdue notices | Never sent |
 | Recurring tasks | No new occurrences are generated. The recurrence rule stays configured and does nothing |
-| Scheduled AI automations | Never fire. Event-triggered automations still fire, but only if the queue worker is running |
+| Scheduled AI automations | Never fire. Event-triggered automations still queue a run; the same cron sends it |
 | AI usage rollup | `ai_usage_daily` stays empty, so the usage and cost screens show nothing |
 | Project progress and health | Values drift from reality after an import or an interrupted job, and stay drifted |
 | Cleanup and retention | Activity, notifications, webhook delivery logs, expired sessions and cache rows accumulate forever. Your `PLANVIO_*_RETENTION_DAYS` settings are ignored |
 | Expired invitations | Stay listed as pending. **The token itself is still rejected** — see below |
-| Email of any kind | Only if you also skipped the queue worker cron. Mail is queued, not scheduled |
+| Email of any kind | Mail is queued. The scheduler drains that queue every minute |
 
 **No security control depends on cron.** An expired invitation token is rejected at
 redemption time by comparing `invitations.expires_at` against the current time, whether or
@@ -138,8 +138,9 @@ workspace's own timezone, which is why those jobs run hourly rather than at a fi
 ### Automations that do not need cron
 
 An `ai_automations` row with `trigger_type = event` is not scheduled. It fires from the
-domain event named in its `event` column and goes straight onto the queue. Those work with
-the queue worker alone. Only `trigger_type = schedule` automations depend on this cron job.
+domain event named in its `event` column and goes straight onto the queue. The same
+`schedule:run` drains that queue. Only `trigger_type = schedule` automations need the
+clock; both kinds need this cron before the provider is called.
 
 ---
 
@@ -289,9 +290,10 @@ Check, in this order:
 3. `AI_ENABLED=false` in `.env`, if the only thing missing is AI automations. That is the
    default and it is deliberate — see
    [Step 10 of CPANEL.md](CPANEL.md#step-10--configure-ai-optional).
-4. The queue worker cron is missing. The scheduler *queues* reminders and notifications; it
-   does not send them. Without the worker they sit in the `jobs` table forever. See
-   [QUEUE.md](QUEUE.md).
+4. The scheduler is running but a job is still sitting in the `jobs` table. `schedule:run`
+   drains `default` and `ai` every minute. A row that never leaves that table means this
+   cron is not the one that is actually firing, or the drain is still inside a previous
+   tick. See [QUEUE.md](QUEUE.md).
 
 **Cron floods your inbox**
 
@@ -309,10 +311,9 @@ Jobs page.
   or after 03:10, and only if cron fires then. If the host skipped that minute, a job bound
   to a fixed minute waits until the next day. Planvio's daily jobs are spaced five minutes
   apart partly for this reason.
-- **The scheduler queues, it does not deliver.** Every notification and email the scheduler
-  produces is handed to the queue. Latency you observe is the *sum* of the scheduler
-  interval and the queue worker interval — typically up to six minutes with the recommended
-  crons.
+- **The scheduler also delivers.** Mail, webhooks and AI requests are queued, and the
+  same `schedule:run` drains that queue before it exits. An AI request started from a
+  page is also sent after that page responds, so it does not wait for the next minute.
 - **There is no in-app way to run a scheduled job on demand.** Admin shows you when each job
   last ran and what it did. Running one immediately requires a command line, which this
   deployment target does not assume you have.

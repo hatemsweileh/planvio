@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TimeEntryController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\WorkspaceController;
+use App\Http\Controllers\Mcp\McpController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -58,6 +59,20 @@ use Illuminate\Support\Facades\Route;
 | would never be registered at all.
 |
 */
+
+/*
+ | Remote MCP. Claude, ChatGPT, Cursor and any other client that speaks
+ | streamable HTTP connect here with a personal access token. The token acts as
+ | the person who created it. Tools are the product's own tool registry, and
+ | each one still asks the Gate as that person — this is not a path around the
+ | in-app agent's approval rules, because there is no in-app agent on this route.
+ */
+
+Route::get('mcp', [McpController::class, 'show'])->name('api.mcp.show');
+
+Route::post('mcp', McpController::class)
+    ->middleware(['auth:sanctum', 'throttle:planvio-api'])
+    ->name('api.mcp');
 
 Route::prefix('v1')
     ->name('api.v1.')

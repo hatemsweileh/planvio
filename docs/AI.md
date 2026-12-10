@@ -370,10 +370,16 @@ project-scoped work, your project role. This is the security model doing its job
 The run hit `max tool calls` or `max run seconds`. The AI reports how far it got and what
 remains. Raise the limits in workspace AI settings, or split the objective.
 
+**A run stays queued and the provider is never called**
+The run is a row, and the request is a job on the `ai` queue. `schedule:run` drains
+that queue every minute, and the page that started the run also sends the job after
+it has responded. If a run stays queued, the scheduler cron is not running. See
+[CRON.md](CRON.md).
+
 **Responses are slow**
-AI calls are queued and processed by the queue worker cron. If it runs every five minutes,
-a request can wait that long. For a more responsive experience, run the queue cron every
-minute — see [QUEUE.md](QUEUE.md).
+The request is sent as soon as the page responds, and again by the scheduler if that
+did not finish it. A provider that takes a while to answer still looks quiet until
+the first token of the result is stored. There is no streaming.
 
 **It made a mistake**
 Every AI action is in the activity log, attributed to the AI and to the user whose

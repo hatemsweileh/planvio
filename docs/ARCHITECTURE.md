@@ -5,7 +5,7 @@
 > do not "improve" names. If something is missing, follow the nearest documented
 > pattern rather than inventing a new one.
 
-Version: 1.4.2 · Laravel 13 · Filament 5 · Livewire 4 · PHP >= 8.3 · MySQL 8 / MariaDB 10.6+
+Version: 1.5.0 · Laravel 13 · Filament 5 · Livewire 4 · PHP >= 8.3 · MySQL 8 / MariaDB 10.6+
 
 ---
 
@@ -19,6 +19,7 @@ Two distinct front-ends over one domain core:
 | **Admin** | `/admin` | Filament 5 panel | System administration only (users, workspaces, settings, AI config, logs, health). |
 | **Installer** | `/install` | Blade + Livewire (no DB required) | First-run browser wizard. |
 | **API** | `/api/v1` | Sanctum token auth | REST. |
+| **MCP** | `/api/mcp` | Sanctum token auth | Streamable HTTP for Claude, ChatGPT, Cursor and other clients. The token acts as its owner. |
 
 The Filament panel is *administration*, never the primary experience.
 

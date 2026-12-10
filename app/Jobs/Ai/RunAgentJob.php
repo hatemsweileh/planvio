@@ -53,6 +53,12 @@ final class RunAgentJob implements ShouldQueue
     use SerializesModels;
 
     /**
+     * Longer than the provider call the run is allowed to make. The worker's
+     * default of 60 seconds kills a legitimate run and leaves it looking stuck.
+     */
+    public int $timeout = 210;
+
+    /**
      * @param int $runId the `ai_runs` row to execute
      * @param string|null $objective overrides the stored objective; null uses the row's own
      */
@@ -60,6 +66,8 @@ final class RunAgentJob implements ShouldQueue
         private readonly int $runId,
         private readonly ?string $objective = null,
     ) {
+        $seconds = config('ai.limits.max_run_seconds');
+        $this->timeout = (is_int($seconds) && $seconds > 0 ? $seconds : 180) + 30;
         $this->onConnection(self::connectionName());
         $this->onQueue(self::queueName());
     }

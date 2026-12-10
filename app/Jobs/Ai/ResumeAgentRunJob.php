@@ -39,8 +39,16 @@ final class ResumeAgentRunJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    /**
+     * Same ceiling as {@see RunAgentJob}: a resumed loop is the rest of the same
+     * run, and a 60 second worker timeout would abandon it mid-call.
+     */
+    public int $timeout = 210;
+
     public function __construct(private readonly int $runId)
     {
+        $seconds = config('ai.limits.max_run_seconds');
+        $this->timeout = (is_int($seconds) && $seconds > 0 ? $seconds : 180) + 30;
         $this->onConnection(self::connectionName());
         $this->onQueue(self::queueName());
     }
