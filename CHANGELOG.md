@@ -16,6 +16,33 @@ Nothing yet.
 
 ---
 
+## [1.4.2] — 2026-12-10
+
+An application release. The database version stays `1.0.0`: this release adds no migrations.
+Installations of 1.0.0, 1.2.0, 1.4.0 or 1.4.1 update by uploading `planvio-v1.4.2-update.zip`
+over the directory they already run. New installations use `planvio-v1.4.2.zip` and the
+browser installer.
+
+### Changed
+
+- league/csv 9.30.1, nikic/php-parser 5.10.0 and PHPUnit 12.5.47. PHP stays on 8.3.
+  PHPUnit stays on the 12.5 line.
+- TipTap 3.35.1, Vite 8.4.1 and concurrently 10.1.0.
+- Two release archives, as in 1.4.1. `planvio-v1.4.2.zip` is a fresh install.
+  `planvio-v1.4.2-update.zip` leaves `storage/` and `bootstrap/cache/` out. After the
+  update archive is extracted, the next request or cron run records application version
+  1.4.2 and does not change `db_version`.
+
+### Notes
+
+- Requires PHP 8.3 or 8.4 and MySQL 5.7+ / MariaDB 10.6+. Unchanged from 1.0.0.
+- No schema change. `db_version` stays `1.0.0`. There is no migration step and no upgrade
+  screen for this release.
+- A fresh install still starts at the browser wizard. An update does not. See
+  [docs/UPGRADING.md](docs/UPGRADING.md).
+
+---
+
 ## [1.4.1] — 2026-12-05
 
 An application release. The database version stays `1.0.0`: this release adds no migrations.
@@ -238,7 +265,8 @@ First public release.
 - Known boundaries are documented in [docs/LIMITATIONS.md](docs/LIMITATIONS.md) rather than
   left for you to discover.
 
-[Unreleased]: https://github.com/hatemsweileh/planvio/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/hatemsweileh/planvio/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/hatemsweileh/planvio/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/hatemsweileh/planvio/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/hatemsweileh/planvio/compare/v1.2.0...v1.4.0
 [1.2.0]: https://github.com/hatemsweileh/planvio/compare/v1.0.0...v1.2.0

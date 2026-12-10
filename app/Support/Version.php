@@ -15,7 +15,7 @@ use Illuminate\Foundation\Application;
  */
 final class Version
 {
-    public const APP_VERSION = '1.4.1';
+    public const APP_VERSION = '1.4.2';
 
     public const DB_VERSION = '1.0.0';
 
